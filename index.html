@@ -1,0 +1,3441 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="志望校ごとの大問の形式と対策メモを1画面で俯瞰・閲覧・比較できるオフライン受験ノート" />
+  <title>受験対策ノート</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e4fc4'/%3E%3Crect x='6' y='6' width='8.5' height='8.5' rx='2' fill='%23fff'/%3E%3Crect x='17.5' y='6' width='8.5' height='8.5' rx='2' fill='%23fff' opacity='0.82'/%3E%3Crect x='6' y='17.5' width='8.5' height='8.5' rx='2' fill='%23fff' opacity='0.82'/%3E%3Crect x='17.5' y='17.5' width='8.5' height='8.5' rx='2' fill='%23fff' opacity='0.58'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-muted: #f8f9fb;
+      --surface-2: #edf1f6;
+      --surface-hover: #e5ebf3;
+      --header-bg: rgba(255, 255, 255, 0.88);
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text: #111827;
+      --text-secondary: #475569;
+      --text-muted: #7c8899;
+      --accent: #1e50c8;
+      --accent-hover: #173fa3;
+      --accent-soft: #ebf1fc;
+      --accent-text: #1741a8;
+      --success: #0f764b;
+      --success-soft: #e6f5ee;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --danger: #c62828;
+      --danger-hover: #a51d1d;
+      --danger-soft: #fdecec;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.12);
+      --radius: 11px;
+      --radius-sm: 7px;
+      --header-h: 48px;
+      --bottom-nav-h: 56px;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0c1016;
+      --surface: #141a23;
+      --surface-muted: #181f2a;
+      --surface-2: #1d2532;
+      --surface-hover: #253040;
+      --header-bg: rgba(20, 26, 35, 0.88);
+      --border: rgba(241, 245, 249, 0.1);
+      --border-strong: rgba(241, 245, 249, 0.2);
+      --text: #eef2f7;
+      --text-secondary: #aab5c5;
+      --text-muted: #788497;
+      --accent: #5593ff;
+      --accent-hover: #75a8ff;
+      --accent-soft: rgba(85, 147, 255, 0.15);
+      --accent-text: #8eb8ff;
+      --success: #34c782;
+      --success-soft: rgba(52, 199, 130, 0.15);
+      --warning: #f5a623;
+      --warning-soft: rgba(245, 166, 35, 0.15);
+      --danger: #f26464;
+      --danger-hover: #ff7c7c;
+      --danger-soft: rgba(242, 100, 100, 0.15);
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 12px);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .save-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .save-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .save-badge.saved {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .save-badge.saving {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .save-badge.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Main Container */
+    .main-wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 10px 10px 16px;
+    }
+
+    .main-wrap.wide {
+      max-width: 1440px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s, transform 0.08s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: transparent;
+      color: var(--danger);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger-solid:hover:not(:disabled) {
+      background: var(--danger-hover);
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 40px;
+      min-height: 40px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-2);
+    }
+
+    /* Subject Bar + Compact Toolbar */
+    .home-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .subject-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 1px 0;
+    }
+
+    .subject-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .subj-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 40px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+
+    .subj-pill:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .subj-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .subj-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+    }
+
+    .subj-pill.active .subj-dot {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    /* Home Square Tile Grid — Compact so all 12 fit in 1 screen */
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .school-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      min-height: 86px;
+      padding: 9px 11px 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow-xs);
+      transition: border-color 0.12s, box-shadow 0.14s, transform 0.1s, background 0.12s;
+      overflow: hidden;
+    }
+
+    .school-tile:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-1px);
+    }
+
+    .school-tile:active {
+      transform: translateY(0);
+    }
+
+    .school-tile.is-filled {
+      background: var(--surface);
+    }
+
+    .school-tile.is-empty {
+      background: var(--surface-muted);
+    }
+
+    .tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .tile-univ {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.2;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      border: 1.5px solid var(--border-strong);
+      background: transparent;
+    }
+
+    .status-dot.filled {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .tile-stat {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tile-stat.empty {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .tile-faculty {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      line-height: 1.25;
+      margin-top: 3px;
+      word-break: break-word;
+    }
+
+    .tile-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 6px;
+    }
+
+    .tile-tag {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 1.45;
+    }
+
+    .tile-hint {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* Detail View */
+    .detail-topbar {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .detail-left-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .detail-back-btn {
+      min-height: 36px;
+      padding: 0 9px;
+      flex-shrink: 0;
+    }
+
+    .detail-title-box {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .detail-univ {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .detail-faculty {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .detail-right-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .pager-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .pager-btn {
+      min-width: 30px;
+      min-height: 36px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 0 6px;
+    }
+
+    .pager-btn + .pager-btn {
+      border-left: 1px solid var(--border);
+    }
+
+    .pager-btn:hover:not(:disabled) {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .segmented {
+      display: inline-flex;
+      gap: 2px;
+      padding: 2px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      min-height: 32px;
+      padding: 3px 9px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--accent-text);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .detail-subject-bar {
+      margin-bottom: 6px;
+    }
+
+    .detail-subject-bar .subj-pill {
+      min-height: 34px;
+      padding: 3px 10px;
+      font-size: 12.5px;
+    }
+
+    /* Slim Time & Overview Strip */
+    .summary-strip {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px 7px;
+      margin-bottom: 7px;
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+
+    .summary-strip.over {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .summary-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 2px 12px;
+    }
+
+    .time-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .overview-inline-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.35;
+    }
+
+    .edge-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2.5px;
+      background: var(--surface-2);
+    }
+
+    .edge-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.15s ease;
+    }
+
+    .summary-strip.over .edge-progress-fill {
+      background: var(--danger);
+    }
+
+    .summary-strip.exact .edge-progress-fill {
+      background: var(--success);
+    }
+
+    /* Read Mode Question Grid — All questions visible on 1 screen */
+    .q-read-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+    }
+
+    .q-read-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .q-read-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 6px;
+    }
+
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      flex-shrink: 0;
+    }
+
+    .q-meta-text {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .q-read-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .q-read-memo {
+      font-size: 12.5px;
+      line-height: 1.38;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding-left: 8px;
+      border-left: 2px solid var(--border-strong);
+    }
+
+    .q-read-memo.empty {
+      color: var(--text-muted);
+      font-size: 11.5px;
+      border-left-color: var(--border);
+    }
+
+    /* Edit Mode */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .panel + .panel {
+      margin-top: 10px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 40px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .textarea.compact {
+      min-height: 62px;
+    }
+
+    .q-edit-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .q-edit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .q-edit-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 9px;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .q-edit-card.collapsed .q-edit-head {
+      border-bottom: none;
+    }
+
+    .q-toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 40px;
+      flex: 1 1 140px;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 3px 5px;
+      border-radius: var(--radius-sm);
+    }
+
+    .q-toggle-btn:hover {
+      background: var(--surface-2);
+    }
+
+    .q-summary {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .q-controls {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .q-ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      min-height: 40px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .q-ctrl-btn:hover:not(:disabled) {
+      background: var(--surface-2);
+    }
+
+    .q-ctrl-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+    }
+
+    .q-ctrl-btn.danger {
+      color: var(--danger);
+    }
+
+    .q-edit-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .q-edit-card.collapsed .q-edit-body {
+      display: none;
+    }
+
+    .q-fields-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .q-fields-row .span-full {
+      grid-column: 1 / -1;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 38px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: background 0.1s, border-color 0.1s, color 0.1s;
+    }
+
+    .chip:hover {
+      background: var(--surface-2);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .inline-add-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 5px;
+    }
+
+    .inline-add-row .input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Empty State */
+    .empty-box {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 24px 16px;
+      text-align: center;
+    }
+
+    .empty-box h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    .empty-box p {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Compare & Matrix — Compact 1-screen table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .matrix-table, .compare-table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12.5px;
+    }
+
+    .matrix-table th, .matrix-table td,
+    .compare-table th, .compare-table td {
+      padding: 6px 8px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .matrix-table th, .matrix-table td {
+      text-align: center;
+    }
+
+    .matrix-table tbody tr:hover td,
+    .matrix-table tbody tr:hover th,
+    .compare-table tbody tr:hover td,
+    .compare-table tbody tr:hover th {
+      background: var(--surface-muted);
+    }
+
+    .compare-table th, .compare-table td {
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .matrix-table thead th, .compare-table thead th {
+      background: var(--surface-2);
+      font-weight: 700;
+    }
+
+    .matrix-table .tag-col-head {
+      min-width: 68px;
+      max-width: 100px;
+      line-height: 1.25;
+      font-size: 11.5px;
+      word-break: keep-all;
+      vertical-align: bottom;
+    }
+
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 4;
+      text-align: left !important;
+      min-width: 140px;
+      max-width: 185px;
+      background: var(--surface) !important;
+      box-shadow: 2px 0 6px rgba(15, 23, 42, 0.05);
+    }
+
+    thead .sticky-col,
+    .count-row .sticky-col {
+      background: var(--surface-2) !important;
+      z-index: 6;
+    }
+
+    .count-row td, .count-row th {
+      background: var(--surface-2);
+      font-weight: 800;
+    }
+
+    .cell-link {
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 12.5px;
+      line-height: 1.25;
+      width: 100%;
+    }
+
+    .cell-link:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11.5px;
+    }
+
+    .count-pill.hot {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .count-pill.warm {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .matrix-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .matrix-empty {
+      color: var(--border-strong);
+      font-size: 11px;
+    }
+
+    .compare-q-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .compare-q-item {
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      min-width: 200px;
+      max-width: 310px;
+      flex: 1 1 220px;
+    }
+
+    .compare-q-memo {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Data Tab */
+    .data-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .alert-box {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 8px;
+      white-space: pre-wrap;
+    }
+
+    .alert-box.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    .alert-box.success {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid var(--success);
+    }
+
+    .prompt-preview {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      max-height: 240px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .manage-tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 3px 5px 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .manage-tag-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .manage-tag-del:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .check-inline input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    /* Bottom Nav (Mobile) */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .bottom-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: var(--bottom-nav-h);
+      padding: 5px 4px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .bottom-nav-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke-width: 2;
+    }
+
+    .bottom-nav-btn.active {
+      color: var(--accent);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 14px 14px 0 0;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      padding: 16px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+    }
+
+    .modal-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 12px);
+      transform: translateX(-50%) translateY(18px);
+      z-index: 120;
+      background: #111827;
+      color: #ffffff;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s, transform 0.16s;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+
+    [data-theme="dark"] .toast {
+      background: #eef2f7;
+      color: #0c1016;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 600px) {
+      .tile-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .school-tile {
+        min-height: 98px;
+        padding: 11px 13px 10px;
+      }
+      .q-fields-row {
+        grid-template-columns: 1fr 1fr 2fr;
+      }
+      .q-fields-row .span-full {
+        grid-column: auto;
+      }
+      .form-grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+      .modal-dialog {
+        border-radius: 12px;
+        padding-bottom: 16px;
+      }
+    }
+
+    @media (min-width: 720px) {
+      .q-read-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 820px) {
+      body {
+        padding-bottom: 24px;
+      }
+      .app-header {
+        padding: 0 20px;
+      }
+      .desktop-nav {
+        display: flex;
+      }
+      .desktop-nav-btn {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 0 12px;
+        border-radius: var(--radius-sm);
+        border: none;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 13.5px;
+        font-weight: 700;
+      }
+      .desktop-nav-btn:hover {
+        background: var(--surface-2);
+        color: var(--text);
+      }
+      .desktop-nav-btn.active {
+        background: var(--accent-soft);
+        color: var(--accent-text);
+      }
+      .bottom-nav {
+        display: none;
+      }
+      .toast {
+        bottom: 22px;
+      }
+      .main-wrap {
+        padding: 14px 20px 24px;
+      }
+      .tile-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 11px;
+      }
+      .school-tile {
+        min-height: 108px;
+        padding: 12px 14px 11px;
+      }
+      .tile-faculty {
+        font-size: 16px;
+      }
+      .data-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .input, .select, .textarea {
+        font-size: 13.5px;
+      }
+    }
+
+    @media (min-width: 1100px) {
+      .q-read-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .q-edit-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+            <rect x="1" y="1" width="6" height="6" rx="1.4"/>
+            <rect x="9" y="1" width="6" height="6" rx="1.4" opacity="0.8"/>
+            <rect x="1" y="9" width="6" height="6" rx="1.4" opacity="0.8"/>
+            <rect x="9" y="9" width="6" height="6" rx="1.4" opacity="0.55"/>
+          </svg>
+        </span>
+        <h1 class="app-title">受験対策ノート</h1>
+      </div>
+      <nav class="desktop-nav" aria-label="メインメニュー">
+        <button type="button" class="desktop-nav-btn active" data-nav="home">志望校</button>
+        <button type="button" class="desktop-nav-btn" data-nav="compare">比較・マトリクス</button>
+        <button type="button" class="desktop-nav-btn" data-nav="data">データ管理</button>
+      </nav>
+    </div>
+    <div class="header-right">
+      <span id="saveStatus" class="save-badge saved" aria-live="polite">保存済み</span>
+      <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="テーマ切替">
+        <span id="themeToggleLabel">ダーク</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="mainWrap" class="main-wrap">
+    <!-- VIEW 1: 志望校タイル一覧 -->
+    <section id="view-home" aria-label="志望校一覧">
+      <div class="home-toolbar">
+        <div id="homeSubjectBar" class="subject-bar" role="tablist" aria-label="科目切替"></div>
+        <button type="button" class="btn" id="addSchoolTopBtn">＋ 学部</button>
+      </div>
+      <div id="schoolTileGrid" class="tile-grid"></div>
+    </section>
+
+    <!-- VIEW 2: 学部詳細（大問の形式と対策） -->
+    <section id="view-detail" class="hidden" aria-label="大問の形式と対策">
+      <div id="detailContainer"></div>
+    </section>
+
+    <!-- VIEW 3: 比較・マトリクス -->
+    <section id="view-compare" class="hidden" aria-label="比較・マトリクス">
+      <div class="panel" style="margin-bottom:10px; padding:11px 13px;">
+        <div class="section-head" style="margin-bottom:8px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+            <h2 class="section-title">横並び比較</h2>
+            <div class="segmented" role="group" aria-label="比較表示切替">
+              <button type="button" class="seg-btn active" id="compareModeMatrix">形式マトリクス</button>
+              <button type="button" class="seg-btn" id="compareModeDetail">大問・対策一覧</button>
+            </div>
+          </div>
+          <div id="matrixOptionsRow" style="display:flex; flex-wrap:wrap; gap:6px;">
+            <label class="check-inline">
+              <input type="checkbox" id="matrixHideZeroCheck" />
+              <span>0学部を隠す</span>
+            </label>
+            <label class="check-inline">
+              <input type="checkbox" id="matrixSortFreqCheck" />
+              <span>頻出順</span>
+            </label>
+          </div>
+        </div>
+        <div id="compareSubjectBar" class="subject-bar"></div>
+      </div>
+      <div id="compareOutput"></div>
+    </section>
+
+    <!-- VIEW 4: データ管理 -->
+    <section id="view-data" class="hidden" aria-label="データ管理">
+      <div class="data-grid">
+        <div class="panel">
+          <div class="section-head">
+            <h2 class="section-title">エクスポート</h2>
+            <span id="dataStatsBadge" class="muted tabular"></span>
+          </div>
+          <p class="muted" style="margin:0 0 10px;">全データとタグ設定をJSON保存、またはExcelで開けるCSV（UTF-8 BOM付き・1大問1行）で出力できます。</p>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" id="exportJsonBtn" class="btn btn-primary">JSON保存</button>
+            <button type="button" id="copyJsonBtn" class="btn">JSONコピー</button>
+            <button type="button" id="exportCsvBtn" class="btn">CSV保存</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head">
+            <h2 class="section-title">AI一括投入プロンプト</h2>
+          </div>
+          <p class="muted" style="margin:0 0 10px;">赤本の傾向文などをAIに渡してJSON化し、下の欄に貼り付けて取り込めます。</p>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" id="copyAiPromptBtn" class="btn btn-primary">プロンプトをコピー</button>
+            <button type="button" id="toggleAiPromptPreviewBtn" class="btn">内容を表示 / 隠す</button>
+          </div>
+          <pre id="aiPromptPreview" class="prompt-preview hidden"></pre>
+        </div>
+
+        <div class="panel" style="grid-column: 1 / -1;">
+          <div class="section-head">
+            <h2 class="section-title">JSONインポート</h2>
+            <div class="segmented" role="group" aria-label="インポート方式">
+              <button type="button" class="seg-btn active" id="importModeMerge">追加マージ</button>
+              <button type="button" class="seg-btn" id="importModeReplace">完全置換</button>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label class="field-label" for="importFileInput">JSONファイルから読み込み</label>
+              <input id="importFileInput" type="file" accept=".json,application/json" class="input" style="padding-top:6px;" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="importPasteTextarea">JSONテキストを直接貼り付け</label>
+              <textarea id="importPasteTextarea" class="textarea compact" placeholder='{"schools": [...]} または {"records": [...]} を貼り付け'></textarea>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;">
+                <button type="button" id="importPasteBtn" class="btn btn-primary">貼り付けたJSONを取り込む</button>
+                <button type="button" id="clearImportPasteBtn" class="btn btn-ghost">クリア</button>
+              </div>
+            </div>
+          </div>
+          <div id="importFeedback"></div>
+        </div>
+
+        <div class="panel" style="grid-column: 1 / -1;">
+          <div class="section-head">
+            <h2 class="section-title">形式タグ・科目の管理</h2>
+            <button type="button" id="resetTagsForSubjectBtn" class="btn">初期タグに戻す</button>
+          </div>
+          <div class="form-grid-2" style="margin-bottom:10px;">
+            <div class="field">
+              <label class="field-label" for="manageTagSubjectSelect">科目</label>
+              <select id="manageTagSubjectSelect" class="select"></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="newCustomSubjectInput">カスタム科目を追加</label>
+              <div class="inline-add-row" style="margin-top:0;">
+                <input id="newCustomSubjectInput" type="text" class="input" placeholder="例：世界史・小論文" />
+                <button type="button" id="addCustomSubjectBtn" class="btn">追加</button>
+              </div>
+            </div>
+          </div>
+          <div id="manageTagList" class="chip-group" style="margin-bottom:8px;"></div>
+          <div class="inline-add-row">
+            <input id="manageNewTagInput" type="text" class="input" placeholder="追加したい形式タグ名" />
+            <button type="button" id="manageAddTagBtn" class="btn btn-primary">タグ追加</button>
+          </div>
+        </div>
+
+        <div class="panel" style="grid-column: 1 / -1;">
+          <div class="section-head">
+            <h2 class="section-title" style="color:var(--danger);">初期状態に戻す</h2>
+          </div>
+          <p class="muted" style="margin:0 0 10px;">入力したメモと大問をすべて消去し、最初の12学部（空枠）の状態に戻します。</p>
+          <button type="button" id="resetAllDataBtn" class="btn btn-danger">全データを初期化する</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="モバイルメニュー">
+    <button type="button" class="bottom-nav-btn active" data-nav="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>志望校</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-nav="compare">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+      <span>比較</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-nav="data">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>データ</span>
+    </button>
+  </nav>
+
+  <!-- Add / Edit School Modal -->
+  <div id="schoolModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="schoolModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="schoolModalTitle" class="modal-title">学部を追加</h3>
+        <button type="button" class="icon-btn" data-close-modal="schoolModal" aria-label="閉じる">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="field">
+          <label class="field-label" for="schoolUnivInput">大学名 *</label>
+          <input id="schoolUnivInput" type="text" class="input" placeholder="例：早稲田大学" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="schoolFacultyInput">学部・学科 *</label>
+          <input id="schoolFacultyInput" type="text" class="input" placeholder="例：政治経済学部" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close-modal="schoolModal">キャンセル</button>
+        <button type="button" id="saveSchoolModalBtn" class="btn btn-primary">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-dialog" style="max-width:420px;">
+      <div class="modal-head">
+        <h3 id="confirmModalTitle" class="modal-title">確認</h3>
+        <button type="button" class="icon-btn" id="confirmCancelX" aria-label="閉じる">✕</button>
+      </div>
+      <p id="confirmModalMessage" style="margin:0; font-size:13.5px; white-space:pre-wrap;"></p>
+      <div class="modal-foot">
+        <button type="button" id="confirmCancelBtn" class="btn">キャンセル</button>
+        <button type="button" id="confirmOkBtn" class="btn btn-danger-solid">削除する</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'juken_tiles_notes_v2';
+      const THEME_KEY = 'juken_tiles_theme_v2';
+
+      const BASE_SUBJECTS = [
+        '英語',
+        '国語（現古漢）',
+        '日本史',
+        'その他（小論文・総合等）'
+      ];
+
+      const DEFAULT_TAG_PRESETS = {
+        '英語': [
+          '長文内容一致', '長文空所補充', '和訳・下線部訳', '要約',
+          '自由英作文', '和文英訳', '会話文', '誤文訂正',
+          '正誤判定', '文法・語法空所', '整序・並び替え', '脱文挿入',
+          '段落整序', '語義・言い換え', '超長文・速読', '発音・アクセント'
+        ],
+        '国語（現古漢）': [
+          '現代文マーク', '現代文記述', '古文', '漢文',
+          '現古融合', '古漢融合', '和歌・韻文', '文学史',
+          '漢字・語句', '説明記述', '抜き出し', '空所補充'
+        ],
+        '日本史': [
+          '正誤判定', '史料問題', '用語記述', '空所・語句選択',
+          '並び替え・年代', 'テーマ史', '地図・図版・グラフ', '短文論述',
+          '長文論述', '文化史重視', '近現代重視', '社会経済史重視'
+        ],
+        'その他（小論文・総合等）': [
+          '要約', '課題文読解', '資料・データ読解', '意見論述'
+        ]
+      };
+
+      const INITIAL_SCHOOLS = [
+        { university: '早稲田大学', faculty: '文学部' },
+        { university: '早稲田大学', faculty: '法学部' },
+        { university: '早稲田大学', faculty: '文化構想学部' },
+        { university: '早稲田大学', faculty: '商学部' },
+        { university: '早稲田大学', faculty: '社会科学部' },
+        { university: '早稲田大学', faculty: '教育学部' },
+        { university: '早稲田大学', faculty: '人間科学部' },
+        { university: '早稲田大学', faculty: 'スポーツ科学部' },
+        { university: '慶應義塾大学', faculty: '商学部' },
+        { university: '千葉大学', faculty: '文学部（ユーラシア文化）' },
+        { university: '中央大学', faculty: '法学部（茗荷谷）' },
+        { university: '明治大学', faculty: '法学部' }
+      ];
+
+      let appData = createInitialAppData();
+
+      const ui = {
+        view: 'home',
+        activeSubject: '英語',
+        selectedSchoolId: null,
+        detailMode: 'read',
+        collapsedQuestions: new Set(),
+        compareMode: 'matrix',
+        matrixHideZero: false,
+        matrixSortFreq: false,
+        importMode: 'merge',
+        manageTagSubject: '英語',
+        editingSchoolModalId: null
+      };
+
+      let saveTimer = null;
+      let toastTimer = null;
+      let confirmResolver = null;
+
+      function cloneDefaultTags() {
+        const out = {};
+        for (const [k, arr] of Object.entries(DEFAULT_TAG_PRESETS)) {
+          out[k] = arr.slice();
+        }
+        return out;
+      }
+
+      function generateId(prefix) {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function createInitialAppData() {
+        return {
+          schemaVersion: 2,
+          tagPresets: cloneDefaultTags(),
+          customSubjects: [],
+          schools: INITIAL_SCHOOLS.map((s, idx) => ({
+            id: `sch_init_${idx + 1}`,
+            university: s.university,
+            faculty: s.faculty,
+            subjects: {}
+          }))
+        };
+      }
+
+      function escapeHtml(val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function parseNullableNumber(val) {
+        if (val === '' || val === null || val === undefined) return null;
+        const n = Number(val);
+        return Number.isFinite(n) && n >= 0 ? n : null;
+      }
+
+      function nowIso() {
+        return new Date().toISOString();
+      }
+
+      function formatTodayFilename() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function getAllSubjects() {
+        const set = new Set(BASE_SUBJECTS);
+        for (const s of appData.customSubjects || []) {
+          if (s && s.trim()) set.add(s.trim());
+        }
+        for (const sch of appData.schools || []) {
+          for (const k of Object.keys(sch.subjects || {})) {
+            if (k && k.trim()) set.add(k.trim());
+          }
+        }
+        return Array.from(set);
+      }
+
+      function getTagsForSubject(subject) {
+        if (!appData.tagPresets[subject]) {
+          appData.tagPresets[subject] = DEFAULT_TAG_PRESETS[subject]
+            ? DEFAULT_TAG_PRESETS[subject].slice()
+            : [];
+        }
+        return appData.tagPresets[subject];
+      }
+
+      function getSubjectSheet(school, subject, createIfMissing = false) {
+        if (!school.subjects) school.subjects = {};
+        if (!school.subjects[subject]) {
+          if (!createIfMissing) {
+            return { timeLimit: null, overviewMemo: '', updatedAt: null, questions: [] };
+          }
+          school.subjects[subject] = {
+            timeLimit: null,
+            overviewMemo: '',
+            updatedAt: nowIso(),
+            questions: []
+          };
+        }
+        return school.subjects[subject];
+      }
+
+      function getSheetTagList(sheet) {
+        const set = new Set();
+        for (const q of (sheet.questions || [])) {
+          for (const t of (q.tags || [])) {
+            if (t) set.add(t);
+          }
+        }
+        return Array.from(set);
+      }
+
+      function suggestNextQuestionLabel(questions) {
+        const romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+        if (!questions || questions.length === 0) return 'I';
+        const last = String(questions[questions.length - 1].label || '').trim();
+        if (/^\d+$/.test(last)) return String(Number(last) + 1);
+        const idx = romans.indexOf(last.toUpperCase());
+        if (idx >= 0 && idx + 1 < romans.length) return romans[idx + 1];
+        return romans[questions.length] || String(questions.length + 1);
+      }
+
+      function createEmptyQuestion(label) {
+        return {
+          id: generateId('q'),
+          label: label || 'I',
+          tags: [],
+          targetMinutes: null,
+          metaMemo: '',
+          strategyMemo: ''
+        };
+      }
+
+      function normalizeQuestion(raw, idx) {
+        const obj = (raw && typeof raw === 'object') ? raw : {};
+        const tags = Array.isArray(obj.tags)
+          ? Array.from(new Set(obj.tags.map(t => String(t || '').trim()).filter(Boolean)))
+          : [];
+        let metaMemo = obj.metaMemo !== undefined && obj.metaMemo !== null ? String(obj.metaMemo) : '';
+        if (!metaMemo && (obj.scoreMemo || obj.questionCount)) {
+          metaMemo = [obj.scoreMemo, obj.questionCount].filter(Boolean).join(' / ');
+        }
+        let strategyMemo = obj.strategyMemo !== undefined && obj.strategyMemo !== null ? String(obj.strategyMemo) : '';
+        if (!strategyMemo && (obj.trendMemo || obj.noteMemo)) {
+          strategyMemo = [obj.trendMemo, obj.noteMemo].filter(Boolean).join('\n');
+        }
+        return {
+          id: (typeof obj.id === 'string' && obj.id.trim()) ? obj.id.trim() : generateId('q'),
+          label: obj.label !== undefined && obj.label !== null ? String(obj.label) : String(idx + 1),
+          tags,
+          targetMinutes: parseNullableNumber(obj.targetMinutes),
+          metaMemo,
+          strategyMemo
+        };
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function setSaveStatus(state, text) {
+        const el = document.getElementById('saveStatus');
+        el.className = `save-badge ${state}`;
+        el.textContent = text;
+      }
+
+      function saveNow() {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+          const d = new Date();
+          setSaveStatus('saved', `保存済み ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
+        } catch (err) {
+          setSaveStatus('error', '保存エラー');
+          showToast('localStorageへの保存に失敗しました');
+        }
+      }
+
+      function scheduleSave() {
+        setSaveStatus('saving', '保存中…');
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveNow, 350);
+      }
+
+      function loadFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            appData = createInitialAppData();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.schools)) {
+            const loadedTags = cloneDefaultTags();
+            if (parsed.tagPresets && typeof parsed.tagPresets === 'object') {
+              for (const [subj, arr] of Object.entries(parsed.tagPresets)) {
+                if (Array.isArray(arr)) {
+                  loadedTags[subj] = Array.from(new Set(arr.map(t => String(t || '').trim()).filter(Boolean)));
+                }
+              }
+            }
+            const loadedCustomSubj = Array.isArray(parsed.customSubjects)
+              ? Array.from(new Set(parsed.customSubjects.map(s => String(s || '').trim()).filter(Boolean)))
+              : [];
+            const loadedSchools = parsed.schools.map(s => {
+              const subjects = {};
+              if (s.subjects && typeof s.subjects === 'object') {
+                for (const [subj, sh] of Object.entries(s.subjects)) {
+                  if (!sh || typeof sh !== 'object') continue;
+                  subjects[subj] = {
+                    timeLimit: parseNullableNumber(sh.timeLimit),
+                    overviewMemo: sh.overviewMemo ? String(sh.overviewMemo) : '',
+                    updatedAt: sh.updatedAt ? String(sh.updatedAt) : null,
+                    questions: Array.isArray(sh.questions) ? sh.questions.map((q, i) => normalizeQuestion(q, i)) : []
+                  };
+                }
+              }
+              return {
+                id: (typeof s.id === 'string' && s.id.trim()) ? s.id.trim() : generateId('sch'),
+                university: String(s.university || '').trim(),
+                faculty: String(s.faculty || '').trim(),
+                subjects
+              };
+            });
+            appData = {
+              schemaVersion: 2,
+              tagPresets: loadedTags,
+              customSubjects: loadedCustomSubj,
+              schools: loadedSchools
+            };
+          }
+        } catch (err) {
+          console.error('Load error:', err);
+          setSaveStatus('error', '読込エラー');
+        }
+      }
+
+      // ---------- Theme ----------
+
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem(THEME_KEY); } catch (_) {}
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(saved || (prefersDark ? 'dark' : 'light'), false);
+      }
+
+      function applyTheme(theme, persist = true) {
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeToggleLabel').textContent = theme === 'dark' ? 'ライト' : 'ダーク';
+        if (persist) {
+          try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+        }
+      }
+
+      // ---------- Confirm & Clipboard ----------
+
+      function openConfirm({ title = '確認', message = '', confirmLabel = '削除する', danger = true }) {
+        return new Promise((resolve) => {
+          confirmResolver = resolve;
+          document.getElementById('confirmModalTitle').textContent = title;
+          document.getElementById('confirmModalMessage').textContent = message;
+          const okBtn = document.getElementById('confirmOkBtn');
+          okBtn.textContent = confirmLabel;
+          okBtn.className = danger ? 'btn btn-danger-solid' : 'btn btn-primary';
+          document.getElementById('confirmModal').classList.add('open');
+        });
+      }
+
+      function closeConfirm(result) {
+        document.getElementById('confirmModal').classList.remove('open');
+        if (confirmResolver) {
+          const fn = confirmResolver;
+          confirmResolver = null;
+          fn(result);
+        }
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (_) {}
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // ---------- Navigation ----------
+
+      function setView(viewName) {
+        ui.view = viewName;
+        const navKey = viewName === 'detail' ? 'home' : viewName;
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.nav === navKey);
+        });
+
+        document.getElementById('view-home').classList.toggle('hidden', viewName !== 'home');
+        document.getElementById('view-detail').classList.toggle('hidden', viewName !== 'detail');
+        document.getElementById('view-compare').classList.toggle('hidden', viewName !== 'compare');
+        document.getElementById('view-data').classList.toggle('hidden', viewName !== 'data');
+        document.getElementById('mainWrap').classList.toggle('wide', viewName === 'compare');
+
+        if (viewName === 'home') renderHomeView();
+        else if (viewName === 'detail') renderDetailView();
+        else if (viewName === 'compare') renderCompareView();
+        else if (viewName === 'data') renderDataView();
+      }
+
+      function openSchoolDetail(schoolId, preferredMode = null) {
+        const school = appData.schools.find(s => s.id === schoolId);
+        if (!school) return;
+        ui.selectedSchoolId = schoolId;
+        const sheet = getSubjectSheet(school, ui.activeSubject, false);
+        if (preferredMode) {
+          ui.detailMode = preferredMode;
+        } else {
+          ui.detailMode = sheet.questions.length > 0 || sheet.overviewMemo ? 'read' : 'edit';
+        }
+        setView('detail');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ---------- VIEW 1: HOME TILE GRID ----------
+
+      function renderSubjectBarHtml(targetAttr, activeSubject, countFn) {
+        return getAllSubjects().map(subj => {
+          const active = subj === activeSubject;
+          const cnt = countFn ? countFn(subj) : 0;
+          return `
+            <button type="button" class="subj-pill${active ? ' active' : ''}" ${targetAttr}="${escapeHtml(subj)}">
+              <span>${escapeHtml(subj)}</span>
+              ${cnt > 0 ? `<span class="subj-dot tabular">${cnt}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderHomeView() {
+        const subjects = getAllSubjects();
+        if (!subjects.includes(ui.activeSubject)) {
+          ui.activeSubject = subjects[0] || '英語';
+        }
+
+        document.getElementById('homeSubjectBar').innerHTML = renderSubjectBarHtml(
+          'data-home-subject',
+          ui.activeSubject,
+          (subj) => appData.schools.filter(s => getSubjectSheet(s, subj, false).questions.length > 0).length
+        );
+
+        const grid = document.getElementById('schoolTileGrid');
+        if (appData.schools.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-box" style="grid-column: 1 / -1;">
+              <h3>学部がまだ登録されていません</h3>
+              <p>右上の「＋ 学部」から志望校を追加してください。</p>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = appData.schools.map(school => {
+          const sheet = getSubjectSheet(school, ui.activeSubject, false);
+          const qCount = sheet.questions.length;
+          const tags = getSheetTagList(sheet);
+          const hasData = qCount > 0 || sheet.timeLimit !== null || Boolean(sheet.overviewMemo);
+
+          const statParts = [];
+          if (qCount > 0) statParts.push(`大問${qCount}`);
+          if (sheet.timeLimit !== null) statParts.push(`${sheet.timeLimit}分`);
+          const statText = statParts.length > 0 ? statParts.join(' · ') : '未入力';
+
+          const bottomHtml = tags.length > 0
+            ? `<div class="tile-tags">${tags.slice(0, 3).map(t => `<span class="tile-tag">${escapeHtml(t)}</span>`).join('')}${tags.length > 3 ? `<span class="tile-tag">+${tags.length - 3}</span>` : ''}</div>`
+            : `<div class="tile-hint">${hasData ? 'メモあり' : 'タップして入力'}</div>`;
+
+          return `
+            <button type="button" class="school-tile ${hasData ? 'is-filled' : 'is-empty'}" data-open-school="${escapeHtml(school.id)}">
+              <div>
+                <div class="tile-top">
+                  <span class="tile-univ"><span class="status-dot${hasData ? ' filled' : ''}"></span>${escapeHtml(school.university || '大学未設定')}</span>
+                  <span class="tile-stat tabular${hasData ? '' : ' empty'}">${escapeHtml(statText)}</span>
+                </div>
+                <div class="tile-faculty">${escapeHtml(school.faculty || '学部未設定')}</div>
+              </div>
+              ${bottomHtml}
+            </button>
+          `;
+        }).join('');
+      }
+
+      // ---------- VIEW 2: FACULTY DETAIL ----------
+
+      function getCurrentSchool() {
+        return appData.schools.find(s => s.id === ui.selectedSchoolId) || null;
+      }
+
+      function computeTimeSummary(sheet) {
+        const qs = sheet.questions || [];
+        let sum = 0;
+        let count = 0;
+        for (const q of qs) {
+          if (q.targetMinutes !== null && Number.isFinite(q.targetMinutes)) {
+            sum += q.targetMinutes;
+            count++;
+          }
+        }
+        const limit = sheet.timeLimit;
+        let stateClass = '';
+        let pct = 0;
+        let label = '';
+
+        if (limit !== null && limit > 0) {
+          const diff = limit - sum;
+          pct = Math.min(100, Math.round((sum / limit) * 100));
+          if (diff < 0) {
+            stateClass = 'over';
+            label = `目標計 ${sum}分 / 試験 ${limit}分（⚠️ ${Math.abs(diff)}分超過）`;
+          } else if (diff === 0) {
+            stateClass = 'exact';
+            label = `目標計 ${sum}分 / 試験 ${limit}分（ぴったり）`;
+          } else {
+            label = `目標計 ${sum}分 / 試験 ${limit}分（残 ${diff}分）`;
+          }
+        } else if (sum > 0) {
+          label = `目標計 ${sum}分（試験時間 未設定）`;
+        } else {
+          label = '試験時間 未設定';
+        }
+        return { stateClass, pct, label, sum, count, limit };
+      }
+
+      function updateDetailTimeLive(sheet) {
+        const strip = document.getElementById('detailTimeStrip');
+        const labelEl = document.getElementById('detailTimeLabel');
+        const fillEl = document.getElementById('detailTimeFill');
+        if (!strip || !labelEl || !fillEl) return;
+        const info = computeTimeSummary(sheet);
+        strip.className = `summary-strip ${info.stateClass}`;
+        labelEl.textContent = info.label;
+        fillEl.style.width = `${info.pct}%`;
+      }
+
+      function buildQuestionSummaryText(q) {
+        const parts = [];
+        if (q.targetMinutes !== null) parts.push(`${q.targetMinutes}分`);
+        if (q.metaMemo) parts.push(q.metaMemo);
+        if (q.tags && q.tags.length > 0) parts.push(q.tags.join('・'));
+        return parts.length > 0 ? parts.join(' / ') : '形式・対策メモ未入力';
+      }
+
+      function updateQuestionHeaderLive(q) {
+        const card = document.querySelector(`.q-edit-card[data-qid="${CSS.escape(q.id)}"]`);
+        if (!card) return;
+        const badge = card.querySelector('.q-badge');
+        const sum = card.querySelector('.q-summary');
+        if (badge) badge.textContent = `大問 ${q.label || '-'}`;
+        if (sum) sum.textContent = buildQuestionSummaryText(q);
+      }
+
+      function renderDetailView() {
+        const school = getCurrentSchool();
+        const container = document.getElementById('detailContainer');
+        if (!school) {
+          setView('home');
+          return;
+        }
+
+        const schIndex = appData.schools.findIndex(s => s.id === school.id);
+        const hasPrev = schIndex > 0;
+        const hasNext = schIndex >= 0 && schIndex < appData.schools.length - 1;
+
+        const sheet = getSubjectSheet(school, ui.activeSubject, false);
+        const questions = sheet.questions || [];
+        const timeInfo = computeTimeSummary(sheet);
+        const isEdit = ui.detailMode === 'edit';
+
+        const subjectBarHtml = renderSubjectBarHtml(
+          'data-detail-subject',
+          ui.activeSubject,
+          (subj) => getSubjectSheet(school, subj, false).questions.length
+        );
+
+        let bodyHtml = '';
+
+        if (!isEdit) {
+          // ----- READ MODE: Ultra-scannable multi-column grid -----
+          const showStrip = sheet.timeLimit !== null || timeInfo.sum > 0 || Boolean(sheet.overviewMemo);
+          const stripHtml = showStrip ? `
+            <div class="summary-strip ${timeInfo.stateClass}">
+              <div class="summary-inline">
+                ${(sheet.timeLimit !== null || timeInfo.sum > 0) ? `<span class="time-label tabular">⏱ ${escapeHtml(timeInfo.label)} ・ 大問 ${questions.length}問</span>` : `<span class="time-label tabular">大問 ${questions.length}問</span>`}
+                ${sheet.overviewMemo ? `<span class="overview-inline-text">${escapeHtml(sheet.overviewMemo)}</span>` : ''}
+              </div>
+              ${sheet.timeLimit ? `<div class="edge-progress"><div class="edge-progress-fill" style="width:${timeInfo.pct}%;"></div></div>` : ''}
+            </div>
+          ` : '';
+
+          if (questions.length === 0) {
+            bodyHtml = `
+              ${stripHtml}
+              <div class="empty-box">
+                <h3>「${escapeHtml(ui.activeSubject)}」の大問メモはまだありません</h3>
+                <p>大問ごとの出題形式と対策メモを追加すると、ここに1画面で一覧表示されます。</p>
+                <button type="button" class="btn btn-primary" data-detail-action="start-edit-add">＋ 大問を追加して入力する</button>
+              </div>
+            `;
+          } else {
+            const readCardsHtml = questions.map(q => {
+              const metaParts = [];
+              if (q.targetMinutes !== null) metaParts.push(`${q.targetMinutes}分`);
+              if (q.metaMemo) metaParts.push(q.metaMemo);
+
+              const inlineTagsHtml = (q.tags && q.tags.length > 0)
+                ? q.tags.map(t => `<span class="q-read-tag">${escapeHtml(t)}</span>`).join('')
+                : '';
+
+              const memoHtml = q.strategyMemo
+                ? `<div class="q-read-memo">${escapeHtml(q.strategyMemo)}</div>`
+                : `<div class="q-read-memo empty">対策メモ未記入</div>`;
+
+              return `
+                <article class="q-read-card">
+                  <div class="q-read-head">
+                    <span class="q-badge">${escapeHtml(q.label || '-')}</span>
+                    ${metaParts.length > 0 ? `<span class="q-meta-text tabular">${escapeHtml(metaParts.join(' · '))}</span>` : ''}
+                    ${inlineTagsHtml}
+                  </div>
+                  ${memoHtml}
+                </article>
+              `;
+            }).join('');
+
+            bodyHtml = `
+              ${stripHtml}
+              <div class="q-read-grid">${readCardsHtml}</div>
+            `;
+          }
+        } else {
+          // ----- EDIT MODE -----
+          const subjectTags = getTagsForSubject(ui.activeSubject);
+
+          const editCardsHtml = questions.length === 0
+            ? `
+              <div class="empty-box" style="grid-column: 1 / -1;">
+                <h3>大問がまだ登録されていません</h3>
+                <p>下のボタンから大問を追加して、形式タグと対策メモを記録できます。</p>
+                <button type="button" class="btn btn-primary" data-detail-action="add-question">＋ 大問を追加</button>
+              </div>
+            `
+            : questions.map((q, idx) => {
+                const collapsed = ui.collapsedQuestions.has(q.id);
+                const qTagSet = new Set(q.tags || []);
+                const displayTags = Array.from(new Set([...subjectTags, ...qTagSet]));
+
+                const chipsHtml = displayTags.map(tag => {
+                  const active = qTagSet.has(tag);
+                  return `<button type="button" class="chip${active ? ' active' : ''}" data-q-tag-toggle="1" data-qid="${escapeHtml(q.id)}" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`;
+                }).join('');
+
+                return `
+                  <article class="q-edit-card${collapsed ? ' collapsed' : ''}" data-qid="${escapeHtml(q.id)}">
+                    <div class="q-edit-head">
+                      <button type="button" class="q-toggle-btn" data-q-action="toggle" data-qid="${escapeHtml(q.id)}" aria-expanded="${!collapsed}">
+                        <span style="color:var(--text-muted);width:12px;">${collapsed ? '▸' : '▾'}</span>
+                        <span class="q-badge">大問 ${escapeHtml(q.label || '-')}</span>
+                        <span class="q-summary">${escapeHtml(buildQuestionSummaryText(q))}</span>
+                      </button>
+                      <div class="q-controls">
+                        <button type="button" class="q-ctrl-btn" data-q-action="move-up" data-qid="${escapeHtml(q.id)}" title="上へ"${idx === 0 ? ' disabled' : ''}>↑</button>
+                        <button type="button" class="q-ctrl-btn" data-q-action="move-down" data-qid="${escapeHtml(q.id)}" title="下へ"${idx === questions.length - 1 ? ' disabled' : ''}>↓</button>
+                        <button type="button" class="q-ctrl-btn" data-q-action="duplicate" data-qid="${escapeHtml(q.id)}">複製</button>
+                        <button type="button" class="q-ctrl-btn danger" data-q-action="delete" data-qid="${escapeHtml(q.id)}">削除</button>
+                      </div>
+                    </div>
+                    <div class="q-edit-body">
+                      <div class="q-fields-row">
+                        <div class="field">
+                          <label class="field-label">大問番号</label>
+                          <input type="text" class="input" data-q-field="label" data-qid="${escapeHtml(q.id)}" value="${escapeHtml(q.label)}" placeholder="I, II, 1, 2..." />
+                        </div>
+                        <div class="field">
+                          <label class="field-label">目標時間（分）</label>
+                          <input type="number" inputmode="numeric" min="0" step="1" class="input tabular" data-q-field="targetMinutes" data-qid="${escapeHtml(q.id)}" value="${q.targetMinutes !== null ? escapeHtml(q.targetMinutes) : ''}" placeholder="例：15" />
+                        </div>
+                        <div class="field span-full">
+                          <label class="field-label">配点・設問メモ（任意）</label>
+                          <input type="text" class="input" data-q-field="metaMemo" data-qid="${escapeHtml(q.id)}" value="${escapeHtml(q.metaMemo)}" placeholder="例：20点 / マーク10問" />
+                        </div>
+                      </div>
+
+                      <div class="field">
+                        <span class="field-label">問題形式（タップでON/OFF）</span>
+                        <div class="chip-group">${chipsHtml}</div>
+                        <div class="inline-add-row">
+                          <input type="text" class="input" data-q-custom-tag-input="${escapeHtml(q.id)}" placeholder="独自タグを追加してON" />
+                          <button type="button" class="btn" data-q-action="add-custom-tag" data-qid="${escapeHtml(q.id)}">＋ 追加</button>
+                        </div>
+                      </div>
+
+                      <div class="field">
+                        <label class="field-label">対策メモ（出題傾向・ひっかけ・解き方・注意点）</label>
+                        <textarea class="textarea" data-q-field="strategyMemo" data-qid="${escapeHtml(q.id)}" placeholder="例：設問先読みが必須。段落ごとの言い換えに注意。難問1問は捨てて次へ進む。">${escapeHtml(q.strategyMemo)}</textarea>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('');
+
+          bodyHtml = `
+            <div id="detailTimeStrip" class="summary-strip ${timeInfo.stateClass}">
+              <div class="form-grid-2" style="align-items:end; margin-bottom:8px;">
+                <div class="field">
+                  <label class="field-label" for="editTimeLimitInput">試験時間（分・任意）</label>
+                  <input id="editTimeLimitInput" type="number" inputmode="numeric" min="0" step="1" class="input tabular" data-sheet-field="timeLimit" value="${sheet.timeLimit !== null ? escapeHtml(sheet.timeLimit) : ''}" placeholder="例：90" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="editOverviewMemoInput">全体メモ（時間配分・解く順番など・任意）</label>
+                  <input id="editOverviewMemoInput" type="text" class="input" data-sheet-field="overviewMemo" value="${escapeHtml(sheet.overviewMemo)}" placeholder="例：大問Vから先に解く／目標75%" />
+                </div>
+              </div>
+              <div class="summary-inline">
+                <span id="detailTimeLabel" class="time-label tabular">${escapeHtml(timeInfo.label)}</span>
+              </div>
+              <div class="edge-progress"><div id="detailTimeFill" class="edge-progress-fill" style="width:${timeInfo.pct}%;"></div></div>
+            </div>
+
+            <div class="section-head">
+              <h2 class="section-title">大問ごとの形式と対策（${questions.length}問）</h2>
+              <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                ${questions.length > 0 ? `
+                  <button type="button" class="btn" data-detail-action="collapse-all">全て畳む</button>
+                  <button type="button" class="btn" data-detail-action="expand-all">全て開く</button>
+                ` : ''}
+                <button type="button" class="btn btn-primary" data-detail-action="add-question">＋ 大問を追加</button>
+              </div>
+            </div>
+
+            <div class="q-edit-grid">${editCardsHtml}</div>
+
+            ${questions.length > 0 ? `
+              <div style="margin-top:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <button type="button" class="btn btn-primary" data-detail-action="add-question">＋ 大問を追加</button>
+                <button type="button" class="btn" data-detail-action="done-edit">編集を終わって見やすく表示</button>
+              </div>
+            ` : ''}
+
+            <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px;">
+              <button type="button" class="btn" data-detail-action="rename-school">大学・学部名を編集</button>
+              <button type="button" class="btn btn-danger" data-detail-action="delete-school">この学部タイルを削除</button>
+            </div>
+          `;
+        }
+
+        container.innerHTML = `
+          <div class="detail-topbar">
+            <div class="detail-left-group">
+              <button type="button" class="btn detail-back-btn" data-detail-action="back-home" aria-label="一覧に戻る">←</button>
+              <div class="detail-title-box">
+                <div class="detail-univ">${escapeHtml(school.university)}</div>
+                <h2 class="detail-faculty">${escapeHtml(school.faculty)}</h2>
+              </div>
+            </div>
+            <div class="detail-right-group">
+              <div class="pager-group" role="group" aria-label="前後の学部へ移動">
+                <button type="button" class="pager-btn" data-detail-action="prev-school" title="前の学部"${!hasPrev ? ' disabled' : ''}>‹</button>
+                <button type="button" class="pager-btn" data-detail-action="next-school" title="次の学部"${!hasNext ? ' disabled' : ''}>›</button>
+              </div>
+              <div class="segmented" role="group" aria-label="表示モード切替">
+                <button type="button" class="seg-btn${!isEdit ? ' active' : ''}" data-detail-mode="read">閲覧</button>
+                <button type="button" class="seg-btn${isEdit ? ' active' : ''}" data-detail-mode="edit">編集</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="subject-bar detail-subject-bar">${subjectBarHtml}</div>
+
+          ${bodyHtml}
+        `;
+      }
+
+      // ---------- VIEW 3: COMPARE & MATRIX ----------
+
+      function renderCompareView() {
+        const subjects = getAllSubjects();
+        if (!subjects.includes(ui.activeSubject)) {
+          ui.activeSubject = subjects[0] || '英語';
+        }
+
+        document.getElementById('compareModeMatrix').classList.toggle('active', ui.compareMode === 'matrix');
+        document.getElementById('compareModeDetail').classList.toggle('active', ui.compareMode === 'detail');
+        document.getElementById('matrixOptionsRow').classList.toggle('hidden', ui.compareMode !== 'matrix');
+        document.getElementById('matrixHideZeroCheck').checked = ui.matrixHideZero;
+        document.getElementById('matrixSortFreqCheck').checked = ui.matrixSortFreq;
+
+        document.getElementById('compareSubjectBar').innerHTML = renderSubjectBarHtml(
+          'data-compare-subject',
+          ui.activeSubject,
+          (subj) => appData.schools.filter(s => getSubjectSheet(s, subj, false).questions.length > 0).length
+        );
+
+        const output = document.getElementById('compareOutput');
+        const schools = appData.schools;
+        if (schools.length === 0) {
+          output.innerHTML = `<div class="empty-box"><h3>比較する学部がありません</h3></div>`;
+          return;
+        }
+
+        if (ui.compareMode === 'matrix') {
+          renderMatrixTable(output, schools, ui.activeSubject);
+        } else {
+          renderDetailCompareTable(output, schools, ui.activeSubject);
+        }
+      }
+
+      function renderMatrixTable(output, schools, subject) {
+        const tagOrder = Array.from(new Set([
+          ...getTagsForSubject(subject),
+          ...schools.flatMap(s => getSheetTagList(getSubjectSheet(s, subject, false)))
+        ]));
+
+        const tagStats = tagOrder.map(tag => {
+          let count = 0;
+          for (const s of schools) {
+            if (getSheetTagList(getSubjectSheet(s, subject, false)).includes(tag)) count++;
+          }
+          return { tag, count };
+        });
+
+        let visible = ui.matrixHideZero ? tagStats.filter(t => t.count > 0) : tagStats;
+        if (ui.matrixSortFreq) {
+          visible = visible.slice().sort((a, b) => b.count - a.count);
+        }
+
+        if (visible.length === 0) {
+          output.innerHTML = `
+            <div class="empty-box">
+              <h3>表示できる形式タグがありません</h3>
+              <p>「0学部を隠す」をオフにするか、各学部タイルから大問の形式タグを登録してください。</p>
+            </div>
+          `;
+          return;
+        }
+
+        const maxCount = Math.max(1, ...visible.map(v => v.count));
+        const headCols = visible.map(v => `<th class="tag-col-head">${escapeHtml(v.tag)}</th>`).join('');
+        const countCols = visible.map(v => {
+          let cls = '';
+          if (v.count > 0 && v.count === maxCount && schools.length > 1) cls = 'hot';
+          else if (v.count >= Math.ceil(schools.length / 2) && v.count > 0) cls = 'warm';
+          return `<td class="tabular"><span class="count-pill ${cls}">${v.count}/${schools.length}</span></td>`;
+        }).join('');
+
+        const rowsHtml = schools.map(s => {
+          const sheet = getSubjectSheet(s, subject, false);
+          const cells = visible.map(v => {
+            const matched = (sheet.questions || []).filter(q => (q.tags || []).includes(v.tag));
+            if (matched.length > 0) {
+              const tip = matched.map(q => `大問${q.label || '-'}`).join(', ');
+              return `<td title="${escapeHtml(tip)}"><span class="matrix-dot">●</span></td>`;
+            }
+            return `<td><span class="matrix-empty">−</span></td>`;
+          }).join('');
+
+          return `
+            <tr>
+              <th class="sticky-col" scope="row">
+                <button type="button" class="cell-link" data-compare-open="${escapeHtml(s.id)}">
+                  <div style="font-size:10.5px; color:var(--text-muted); font-weight:600;">${escapeHtml(s.university)}</div>
+                  <div>${escapeHtml(s.faculty)}</div>
+                </button>
+              </th>
+              ${cells}
+            </tr>
+          `;
+        }).join('');
+
+        output.innerHTML = `
+          <div class="table-wrap">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th class="sticky-col">大学・学部（タップで開く）</th>
+                  ${headCols}
+                </tr>
+                <tr class="count-row">
+                  <th class="sticky-col">出現学部数（全${schools.length}）</th>
+                  ${countCols}
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function renderDetailCompareTable(output, schools, subject) {
+        const rowsHtml = schools.map(s => {
+          const sheet = getSubjectSheet(s, subject, false);
+          const qs = sheet.questions || [];
+          const timeInfo = computeTimeSummary(sheet);
+
+          const qsHtml = qs.length > 0
+            ? `<div class="compare-q-list">${qs.map(q => {
+                const tags = (q.tags || []).join('・');
+                return `
+                  <div class="compare-q-item">
+                    <div style="font-weight:700;">
+                      大問${escapeHtml(q.label || '-')}
+                      ${q.targetMinutes !== null ? `<span class="muted tabular">(${q.targetMinutes}分)</span>` : ''}
+                      ${tags ? `：<span style="color:var(--accent-text);">${escapeHtml(tags)}</span>` : ''}
+                    </div>
+                    ${q.strategyMemo ? `<div class="compare-q-memo">${escapeHtml(q.strategyMemo)}</div>` : ''}
+                  </div>
+                `;
+              }).join('')}</div>`
+            : '<span class="muted">未入力</span>';
+
+          return `
+            <tr>
+              <th class="sticky-col" scope="row">
+                <button type="button" class="cell-link" data-compare-open="${escapeHtml(s.id)}">
+                  <div style="font-size:10.5px; color:var(--text-muted); font-weight:600;">${escapeHtml(s.university)}</div>
+                  <div>${escapeHtml(s.faculty)}</div>
+                </button>
+              </th>
+              <td class="tabular" style="white-space:nowrap;">
+                ${sheet.timeLimit !== null ? `<strong>${sheet.timeLimit}分</strong>` : '<span class="muted">-</span>'}
+                ${timeInfo.sum > 0 ? `<div style="font-size:11px; color:${timeInfo.stateClass === 'over' ? 'var(--danger)' : 'var(--text-muted)'};">計 ${timeInfo.sum}分</div>` : ''}
+              </td>
+              <td>${qsHtml}</td>
+              <td style="min-width:160px; max-width:240px; white-space:pre-wrap;">${sheet.overviewMemo ? escapeHtml(sheet.overviewMemo) : '<span class="muted">-</span>'}</td>
+            </tr>
+          `;
+        }).join('');
+
+        output.innerHTML = `
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th class="sticky-col">大学・学部</th>
+                  <th>試験時間</th>
+                  <th>大問ごとの形式＆対策メモ</th>
+                  <th>全体メモ</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // ---------- VIEW 4: DATA MANAGEMENT ----------
+
+      function buildAiPromptString() {
+        const tagLines = getAllSubjects().map(s => {
+          return `- ${s}: ${getTagsForSubject(s).map(t => `\`${t}\``).join(', ')}`;
+        }).join('\n');
+
+        return `以下の過去問メモ・赤本の出題傾向文を読み取り、受験対策ノートに取り込めるJSONに変換してください。
+
+# ルール
+1. 資料に書かれていない項目（試験時間・目標時間など）は推測せず、数値は \`null\`、文字は \`""\` にしてください。
+2. 出力はJSONコードブロックのみにしてください。
+3. \`tags\` は下の定義済み形式タグから一致するものを選んでください。
+
+# 定義済み形式タグ
+${tagLines}
+
+# 出力JSONスキーマ
+\`\`\`json
+{
+  "records": [
+    {
+      "university": "早稲田大学",
+      "faculty": "文学部",
+      "subject": "英語",
+      "timeLimit": 90,
+      "overviewMemo": "全体メモ（任意）",
+      "questions": [
+        {
+          "label": "I",
+          "tags": ["長文空所補充", "語義・言い換え"],
+          "targetMinutes": 15,
+          "metaMemo": "配点・設問数メモ（任意）",
+          "strategyMemo": "出題傾向・ひっかけ・解き方・対策メモ"
+        }
+      ]
+    }
+  ]
+}
+\`\`\`
+
+# 変換元の資料
+`;
+      }
+
+      function renderDataView() {
+        let totalQ = 0;
+        for (const s of appData.schools) {
+          for (const sh of Object.values(s.subjects || {})) {
+            totalQ += (sh.questions || []).length;
+          }
+        }
+        document.getElementById('dataStatsBadge').textContent = `${appData.schools.length}学部 / 大問${totalQ}件`;
+
+        document.getElementById('importModeMerge').classList.toggle('active', ui.importMode === 'merge');
+        document.getElementById('importModeReplace').classList.toggle('active', ui.importMode === 'replace');
+
+        const preview = document.getElementById('aiPromptPreview');
+        if (!preview.classList.contains('hidden')) {
+          preview.textContent = buildAiPromptString();
+        }
+
+        const subjects = getAllSubjects();
+        if (!subjects.includes(ui.manageTagSubject)) {
+          ui.manageTagSubject = subjects[0] || '英語';
+        }
+        document.getElementById('manageTagSubjectSelect').innerHTML = subjects.map(s =>
+          `<option value="${escapeHtml(s)}"${s === ui.manageTagSubject ? ' selected' : ''}>${escapeHtml(s)}</option>`
+        ).join('');
+
+        const tags = getTagsForSubject(ui.manageTagSubject);
+        document.getElementById('manageTagList').innerHTML = tags.length === 0
+          ? `<span class="muted">この科目にはまだタグがありません。</span>`
+          : tags.map(t => `
+              <span class="manage-tag-chip">
+                <span>${escapeHtml(t)}</span>
+                <button type="button" class="manage-tag-del" data-delete-preset-tag="${escapeHtml(t)}" aria-label="${escapeHtml(t)}を削除">×</button>
+              </span>
+            `).join('');
+
+        document.getElementById('resetTagsForSubjectBtn').disabled = !DEFAULT_TAG_PRESETS[ui.manageTagSubject];
+      }
+
+      function csvEscape(v) {
+        const s = v === null || v === undefined ? '' : String(v);
+        return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }
+
+      function exportCsv() {
+        const headers = ['大学名', '学部・学科', '科目', '試験時間(分)', '全体メモ', '大問番号', '形式タグ', '目標時間(分)', '配点・設問メモ', '対策メモ'];
+        const rows = [headers.map(csvEscape).join(',')];
+        const subjects = getAllSubjects();
+
+        for (const sch of appData.schools) {
+          for (const subj of subjects) {
+            const sheet = sch.subjects && sch.subjects[subj];
+            if (!sheet || (sheet.questions.length === 0 && sheet.timeLimit === null && !sheet.overviewMemo)) continue;
+            const qs = sheet.questions.length > 0 ? sheet.questions : [{ label: '', tags: [], targetMinutes: null, metaMemo: '', strategyMemo: '' }];
+            for (const q of qs) {
+              rows.push([
+                sch.university, sch.faculty, subj,
+                sheet.timeLimit !== null ? sheet.timeLimit : '',
+                sheet.overviewMemo || '',
+                q.label, (q.tags || []).join(' / '),
+                q.targetMinutes !== null ? q.targetMinutes : '',
+                q.metaMemo || '', q.strategyMemo || ''
+              ].map(csvEscape).join(','));
+            }
+          }
+        }
+        downloadFile(`exam-notes-${formatTodayFilename()}.csv`, '\uFEFF' + rows.join('\r\n'), 'text/csv;charset=utf-8;');
+        showToast('CSVファイルを保存しました');
+      }
+
+      function setImportFeedback(type, msg) {
+        const box = document.getElementById('importFeedback');
+        box.innerHTML = msg ? `<div class="alert-box ${type}">${escapeHtml(msg)}</div>` : '';
+      }
+
+      async function executeJsonImport(rawText) {
+        setImportFeedback('', '');
+        let trimmed = String(rawText || '').trim();
+        if (!trimmed) {
+          setImportFeedback('error', 'JSONが空です。');
+          return;
+        }
+        const fence = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+        if (fence) trimmed = fence[1].trim();
+
+        let parsed;
+        try {
+          parsed = JSON.parse(trimmed);
+        } catch (err) {
+          setImportFeedback('error', `JSONの構文エラーです（既存データは保護されています）。\n${err.message}`);
+          return;
+        }
+
+        let incomingSchools = null;
+        let incomingRecords = null;
+        let incomingTagPresets = (parsed && parsed.tagPresets && typeof parsed.tagPresets === 'object') ? parsed.tagPresets : null;
+        let incomingCustomSubjects = (parsed && Array.isArray(parsed.customSubjects)) ? parsed.customSubjects : null;
+
+        if (parsed && Array.isArray(parsed.schools)) {
+          incomingSchools = parsed.schools;
+        } else if (Array.isArray(parsed)) {
+          incomingRecords = parsed;
+        } else if (parsed && Array.isArray(parsed.records)) {
+          incomingRecords = parsed.records;
+        } else if (parsed && typeof parsed === 'object' && ('university' in parsed || 'faculty' in parsed)) {
+          incomingRecords = [parsed];
+        }
+
+        if (!incomingSchools && !incomingRecords) {
+          setImportFeedback('error', '有効なデータ形式（schools または records）が見つかりませんでした。');
+          return;
+        }
+
+        if (ui.importMode === 'replace') {
+          const ok = await openConfirm({
+            title: '完全置換の確認',
+            message: '現在のデータをすべて消去し、読み込んだJSONの内容に置き換えます。よろしいですか？',
+            confirmLabel: '置き換える',
+            danger: true
+          });
+          if (!ok) return;
+          appData = {
+            schemaVersion: 2,
+            tagPresets: cloneDefaultTags(),
+            customSubjects: [],
+            schools: []
+          };
+        }
+
+        if (incomingTagPresets) {
+          for (const [subj, arr] of Object.entries(incomingTagPresets)) {
+            if (Array.isArray(arr)) {
+              const target = getTagsForSubject(subj);
+              for (const t of arr) {
+                const c = String(t || '').trim();
+                if (c && !target.includes(c)) target.push(c);
+              }
+            }
+          }
+        }
+        if (incomingCustomSubjects) {
+          for (const s of incomingCustomSubjects) {
+            const c = String(s || '').trim();
+            if (c && !BASE_SUBJECTS.includes(c) && !appData.customSubjects.includes(c)) {
+              appData.customSubjects.push(c);
+            }
+          }
+        }
+
+        let mergedCount = 0;
+
+        if (incomingSchools) {
+          for (const s of incomingSchools) {
+            if (!s || typeof s !== 'object') continue;
+            const univ = String(s.university || '').trim();
+            const fac = String(s.faculty || '').trim();
+            let target = appData.schools.find(x => (s.id && x.id === s.id) || (x.university === univ && x.faculty === fac));
+            if (!target) {
+              target = { id: s.id || generateId('sch'), university: univ, faculty: fac, subjects: {} };
+              appData.schools.push(target);
+            }
+            if (s.subjects && typeof s.subjects === 'object') {
+              for (const [subj, sh] of Object.entries(s.subjects)) {
+                if (!sh || typeof sh !== 'object') continue;
+                const cleanSubj = String(subj || '英語').trim() || '英語';
+                if (!BASE_SUBJECTS.includes(cleanSubj) && !appData.customSubjects.includes(cleanSubj)) {
+                  appData.customSubjects.push(cleanSubj);
+                }
+                const normQs = Array.isArray(sh.questions) ? sh.questions.map((q, i) => normalizeQuestion(q, i)) : [];
+                target.subjects[cleanSubj] = {
+                  timeLimit: parseNullableNumber(sh.timeLimit),
+                  overviewMemo: sh.overviewMemo ? String(sh.overviewMemo) : '',
+                  updatedAt: sh.updatedAt || nowIso(),
+                  questions: normQs
+                };
+                registerTagsFromQuestions(cleanSubj, normQs);
+              }
+            }
+            mergedCount++;
+          }
+        } else if (incomingRecords) {
+          for (const r of incomingRecords) {
+            if (!r || typeof r !== 'object') continue;
+            const univ = String(r.university || '').trim();
+            const fac = String(r.faculty || '').trim();
+            const subj = String(r.subject || '英語').trim() || '英語';
+            if (!BASE_SUBJECTS.includes(subj) && !appData.customSubjects.includes(subj)) {
+              appData.customSubjects.push(subj);
+            }
+            let target = appData.schools.find(x => x.university === univ && x.faculty === fac);
+            if (!target) {
+              target = { id: generateId('sch'), university: univ, faculty: fac, subjects: {} };
+              appData.schools.push(target);
+            }
+            const overviewParts = [
+              r.overviewMemo,
+              r.targetScoreMemo,
+              r.timeStrategyMemo,
+              r.strategyMemo,
+              r.freeMemo
+            ].map(x => String(x || '').trim()).filter(Boolean);
+            const normQs = Array.isArray(r.questions) ? r.questions.map((q, i) => normalizeQuestion(q, i)) : [];
+            target.subjects[subj] = {
+              timeLimit: parseNullableNumber(r.timeLimit),
+              overviewMemo: overviewParts.join('\n'),
+              updatedAt: nowIso(),
+              questions: normQs
+            };
+            registerTagsFromQuestions(subj, normQs);
+            mergedCount++;
+          }
+        }
+
+        saveNow();
+        renderDataView();
+        const msg = `${ui.importMode === 'replace' ? '完全置換' : '取り込み'}が完了しました（${mergedCount}件処理）。`;
+        setImportFeedback('success', msg);
+        showToast(msg);
+      }
+
+      function registerTagsFromQuestions(subject, questions) {
+        const palette = getTagsForSubject(subject);
+        for (const q of questions) {
+          for (const t of (q.tags || [])) {
+            if (t && !palette.includes(t)) palette.push(t);
+          }
+        }
+      }
+
+      // ---------- School Add / Rename Modal ----------
+
+      function openSchoolModal(schoolId = null) {
+        ui.editingSchoolModalId = schoolId;
+        const univInput = document.getElementById('schoolUnivInput');
+        const facInput = document.getElementById('schoolFacultyInput');
+        if (schoolId) {
+          const sch = appData.schools.find(s => s.id === schoolId);
+          document.getElementById('schoolModalTitle').textContent = '大学・学部名を編集';
+          univInput.value = sch ? sch.university : '';
+          facInput.value = sch ? sch.faculty : '';
+        } else {
+          document.getElementById('schoolModalTitle').textContent = '学部タイルを追加';
+          univInput.value = '';
+          facInput.value = '';
+        }
+        document.getElementById('schoolModal').classList.add('open');
+        setTimeout(() => univInput.focus(), 50);
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      function saveSchoolModal() {
+        const univ = document.getElementById('schoolUnivInput').value.trim();
+        const fac = document.getElementById('schoolFacultyInput').value.trim();
+        if (!univ || !fac) {
+          showToast('大学名と学部名を入力してください');
+          return;
+        }
+        if (ui.editingSchoolModalId) {
+          const sch = appData.schools.find(s => s.id === ui.editingSchoolModalId);
+          if (sch) {
+            sch.university = univ;
+            sch.faculty = fac;
+            saveNow();
+            closeModal('schoolModal');
+            renderDetailView();
+            showToast('大学・学部名を更新しました');
+          }
+        } else {
+          const sch = {
+            id: generateId('sch'),
+            university: univ,
+            faculty: fac,
+            subjects: {}
+          };
+          appData.schools.push(sch);
+          saveNow();
+          closeModal('schoolModal');
+          renderHomeView();
+          showToast(`「${univ} ${fac}」を追加しました`);
+        }
+      }
+
+      // ---------- Events ----------
+
+      function bindEvents() {
+        document.addEventListener('click', (e) => {
+          const navBtn = e.target.closest('[data-nav]');
+          if (navBtn) {
+            setView(navBtn.dataset.nav);
+            return;
+          }
+          const closeBtn = e.target.closest('[data-close-modal]');
+          if (closeBtn) {
+            closeModal(closeBtn.dataset.closeModal);
+            return;
+          }
+        });
+
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-theme');
+          applyTheme(cur === 'dark' ? 'light' : 'dark', true);
+        });
+
+        document.getElementById('confirmOkBtn').addEventListener('click', () => closeConfirm(true));
+        document.getElementById('confirmCancelBtn').addEventListener('click', () => closeConfirm(false));
+        document.getElementById('confirmCancelX').addEventListener('click', () => closeConfirm(false));
+        document.getElementById('confirmModal').addEventListener('click', (e) => {
+          if (e.target.id === 'confirmModal') closeConfirm(false);
+        });
+        document.getElementById('schoolModal').addEventListener('click', (e) => {
+          if (e.target.id === 'schoolModal') closeModal('schoolModal');
+        });
+        document.getElementById('saveSchoolModalBtn').addEventListener('click', saveSchoolModal);
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (document.getElementById('confirmModal').classList.contains('open')) closeConfirm(false);
+            else if (document.getElementById('schoolModal').classList.contains('open')) closeModal('schoolModal');
+          }
+        });
+
+        // HOME events
+        document.getElementById('addSchoolTopBtn').addEventListener('click', () => openSchoolModal(null));
+
+        document.getElementById('homeSubjectBar').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-home-subject]');
+          if (!btn) return;
+          ui.activeSubject = btn.dataset.homeSubject;
+          renderHomeView();
+        });
+
+        document.getElementById('schoolTileGrid').addEventListener('click', (e) => {
+          const tile = e.target.closest('[data-open-school]');
+          if (tile) {
+            openSchoolDetail(tile.dataset.openSchool);
+          }
+        });
+
+        // DETAIL events
+        const detailContainer = document.getElementById('detailContainer');
+
+        detailContainer.addEventListener('input', (e) => {
+          const school = getCurrentSchool();
+          if (!school) return;
+          const sheet = getSubjectSheet(school, ui.activeSubject, true);
+
+          const sField = e.target.dataset.sheetField;
+          if (sField) {
+            if (sField === 'timeLimit') {
+              sheet.timeLimit = parseNullableNumber(e.target.value);
+              updateDetailTimeLive(sheet);
+            } else {
+              sheet[sField] = e.target.value;
+            }
+            sheet.updatedAt = nowIso();
+            scheduleSave();
+            return;
+          }
+
+          const qField = e.target.dataset.qField;
+          const qid = e.target.dataset.qid;
+          if (qField && qid) {
+            const q = sheet.questions.find(item => item.id === qid);
+            if (!q) return;
+            if (qField === 'targetMinutes') {
+              q.targetMinutes = parseNullableNumber(e.target.value);
+              updateDetailTimeLive(sheet);
+              updateQuestionHeaderLive(q);
+            } else {
+              q[qField] = e.target.value;
+              if (qField === 'label' || qField === 'metaMemo') {
+                updateQuestionHeaderLive(q);
+              }
+            }
+            sheet.updatedAt = nowIso();
+            scheduleSave();
+          }
+        });
+
+        detailContainer.addEventListener('click', async (e) => {
+          const school = getCurrentSchool();
+          if (!school) return;
+
+          const subjBtn = e.target.closest('[data-detail-subject]');
+          if (subjBtn) {
+            ui.activeSubject = subjBtn.dataset.detailSubject;
+            const sh = getSubjectSheet(school, ui.activeSubject, false);
+            ui.detailMode = (sh.questions.length > 0 || sh.overviewMemo) ? 'read' : 'edit';
+            renderDetailView();
+            return;
+          }
+
+          const modeBtn = e.target.closest('[data-detail-mode]');
+          if (modeBtn) {
+            ui.detailMode = modeBtn.dataset.detailMode;
+            renderDetailView();
+            return;
+          }
+
+          const actBtn = e.target.closest('[data-detail-action]');
+          if (actBtn) {
+            const act = actBtn.dataset.detailAction;
+            if (act === 'back-home') {
+              setView('home');
+            } else if (act === 'prev-school') {
+              const idx = appData.schools.findIndex(s => s.id === school.id);
+              if (idx > 0) openSchoolDetail(appData.schools[idx - 1].id, ui.detailMode);
+            } else if (act === 'next-school') {
+              const idx = appData.schools.findIndex(s => s.id === school.id);
+              if (idx >= 0 && idx < appData.schools.length - 1) openSchoolDetail(appData.schools[idx + 1].id, ui.detailMode);
+            } else if (act === 'done-edit') {
+              ui.detailMode = 'read';
+              renderDetailView();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (act === 'start-edit-add' || act === 'add-question') {
+              const sheet = getSubjectSheet(school, ui.activeSubject, true);
+              const label = suggestNextQuestionLabel(sheet.questions);
+              sheet.questions.push(createEmptyQuestion(label));
+              sheet.updatedAt = nowIso();
+              ui.detailMode = 'edit';
+              saveNow();
+              renderDetailView();
+              showToast(`大問「${label}」を追加しました`);
+            } else if (act === 'collapse-all') {
+              const sheet = getSubjectSheet(school, ui.activeSubject, false);
+              for (const q of sheet.questions) ui.collapsedQuestions.add(q.id);
+              renderDetailView();
+            } else if (act === 'expand-all') {
+              const sheet = getSubjectSheet(school, ui.activeSubject, false);
+              for (const q of sheet.questions) ui.collapsedQuestions.delete(q.id);
+              renderDetailView();
+            } else if (act === 'rename-school') {
+              openSchoolModal(school.id);
+            } else if (act === 'delete-school') {
+              const ok = await openConfirm({
+                title: '学部タイルの削除',
+                message: `「${school.university} ${school.faculty}」の全科目メモを削除しますか？`,
+                confirmLabel: '削除する',
+                danger: true
+              });
+              if (!ok) return;
+              appData.schools = appData.schools.filter(s => s.id !== school.id);
+              ui.selectedSchoolId = null;
+              saveNow();
+              setView('home');
+              showToast('学部タイルを削除しました');
+            }
+            return;
+          }
+
+          const tagBtn = e.target.closest('[data-q-tag-toggle]');
+          if (tagBtn) {
+            const sheet = getSubjectSheet(school, ui.activeSubject, true);
+            const q = sheet.questions.find(item => item.id === tagBtn.dataset.qid);
+            if (!q) return;
+            const tag = tagBtn.dataset.tag;
+            const idx = q.tags.indexOf(tag);
+            if (idx >= 0) q.tags.splice(idx, 1);
+            else q.tags.push(tag);
+            sheet.updatedAt = nowIso();
+            saveNow();
+            tagBtn.classList.toggle('active', idx < 0);
+            updateQuestionHeaderLive(q);
+            return;
+          }
+
+          const qAct = e.target.closest('[data-q-action]');
+          if (qAct) {
+            const act = qAct.dataset.qAction;
+            const qid = qAct.dataset.qid;
+            const sheet = getSubjectSheet(school, ui.activeSubject, true);
+            const idx = sheet.questions.findIndex(item => item.id === qid);
+            if (idx < 0) return;
+
+            if (act === 'toggle') {
+              if (ui.collapsedQuestions.has(qid)) ui.collapsedQuestions.delete(qid);
+              else ui.collapsedQuestions.add(qid);
+              renderDetailView();
+            } else if (act === 'move-up' && idx > 0) {
+              const tmp = sheet.questions[idx - 1];
+              sheet.questions[idx - 1] = sheet.questions[idx];
+              sheet.questions[idx] = tmp;
+              sheet.updatedAt = nowIso();
+              saveNow();
+              renderDetailView();
+            } else if (act === 'move-down' && idx < sheet.questions.length - 1) {
+              const tmp = sheet.questions[idx + 1];
+              sheet.questions[idx + 1] = sheet.questions[idx];
+              sheet.questions[idx] = tmp;
+              sheet.updatedAt = nowIso();
+              saveNow();
+              renderDetailView();
+            } else if (act === 'duplicate') {
+              const clone = JSON.parse(JSON.stringify(sheet.questions[idx]));
+              clone.id = generateId('q');
+              clone.label = suggestNextQuestionLabel(sheet.questions);
+              sheet.questions.splice(idx + 1, 0, clone);
+              sheet.updatedAt = nowIso();
+              saveNow();
+              renderDetailView();
+              showToast('大問を複製しました');
+            } else if (act === 'delete') {
+              const ok = await openConfirm({
+                title: '大問の削除',
+                message: `「大問 ${sheet.questions[idx].label || '-'}」を削除しますか？`,
+                confirmLabel: '削除する',
+                danger: true
+              });
+              if (!ok) return;
+              sheet.questions.splice(idx, 1);
+              ui.collapsedQuestions.delete(qid);
+              sheet.updatedAt = nowIso();
+              saveNow();
+              renderDetailView();
+              showToast('大問を削除しました');
+            } else if (act === 'add-custom-tag') {
+              const inp = detailContainer.querySelector(`[data-q-custom-tag-input="${CSS.escape(qid)}"]`);
+              if (!inp) return;
+              const name = inp.value.trim();
+              if (!name) {
+                showToast('タグ名を入力してください');
+                return;
+              }
+              const palette = getTagsForSubject(ui.activeSubject);
+              if (!palette.includes(name)) palette.push(name);
+              if (!sheet.questions[idx].tags.includes(name)) sheet.questions[idx].tags.push(name);
+              sheet.updatedAt = nowIso();
+              saveNow();
+              renderDetailView();
+              showToast(`タグ「${name}」を追加しました`);
+            }
+          }
+        });
+
+        detailContainer.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && e.target.dataset.qCustomTagInput) {
+            e.preventDefault();
+            const qid = e.target.dataset.qCustomTagInput;
+            const btn = detailContainer.querySelector(`[data-q-action="add-custom-tag"][data-qid="${CSS.escape(qid)}"]`);
+            if (btn) btn.click();
+          }
+        });
+
+        // COMPARE events
+        document.getElementById('compareModeMatrix').addEventListener('click', () => {
+          ui.compareMode = 'matrix';
+          renderCompareView();
+        });
+        document.getElementById('compareModeDetail').addEventListener('click', () => {
+          ui.compareMode = 'detail';
+          renderCompareView();
+        });
+        document.getElementById('compareSubjectBar').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-compare-subject]');
+          if (!btn) return;
+          ui.activeSubject = btn.dataset.compareSubject;
+          renderCompareView();
+        });
+        document.getElementById('matrixHideZeroCheck').addEventListener('change', (e) => {
+          ui.matrixHideZero = e.target.checked;
+          renderCompareView();
+        });
+        document.getElementById('matrixSortFreqCheck').addEventListener('change', (e) => {
+          ui.matrixSortFreq = e.target.checked;
+          renderCompareView();
+        });
+        document.getElementById('compareOutput').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-compare-open]');
+          if (btn) openSchoolDetail(btn.dataset.compareOpen);
+        });
+
+        // DATA events
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+          downloadFile(`exam-notes-${formatTodayFilename()}.json`, JSON.stringify(appData, null, 2), 'application/json;charset=utf-8;');
+          showToast('JSONファイルを保存しました');
+        });
+        document.getElementById('copyJsonBtn').addEventListener('click', async () => {
+          const ok = await copyText(JSON.stringify(appData, null, 2));
+          showToast(ok ? 'JSONをコピーしました' : 'コピーに失敗しました');
+        });
+        document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+
+        document.getElementById('copyAiPromptBtn').addEventListener('click', async () => {
+          const ok = await copyText(buildAiPromptString());
+          showToast(ok ? 'AI変換用プロンプトをコピーしました' : 'コピーに失敗しました');
+        });
+        document.getElementById('toggleAiPromptPreviewBtn').addEventListener('click', () => {
+          const el = document.getElementById('aiPromptPreview');
+          el.classList.toggle('hidden');
+          if (!el.classList.contains('hidden')) el.textContent = buildAiPromptString();
+        });
+
+        document.getElementById('importModeMerge').addEventListener('click', () => {
+          ui.importMode = 'merge';
+          renderDataView();
+        });
+        document.getElementById('importModeReplace').addEventListener('click', () => {
+          ui.importMode = 'replace';
+          renderDataView();
+        });
+        document.getElementById('importFileInput').addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = async () => {
+            await executeJsonImport(String(reader.result || ''));
+            e.target.value = '';
+          };
+          reader.onerror = () => {
+            setImportFeedback('error', 'ファイルの読み込みに失敗しました。');
+            e.target.value = '';
+          };
+          reader.readAsText(f, 'UTF-8');
+        });
+        document.getElementById('importPasteBtn').addEventListener('click', async () => {
+          await executeJsonImport(document.getElementById('importPasteTextarea').value);
+        });
+        document.getElementById('clearImportPasteBtn').addEventListener('click', () => {
+          document.getElementById('importPasteTextarea').value = '';
+          setImportFeedback('', '');
+        });
+
+        document.getElementById('manageTagSubjectSelect').addEventListener('change', (e) => {
+          ui.manageTagSubject = e.target.value;
+          renderDataView();
+        });
+        document.getElementById('manageAddTagBtn').addEventListener('click', () => {
+          const inp = document.getElementById('manageNewTagInput');
+          const tag = inp.value.trim();
+          if (!tag) {
+            showToast('タグ名を入力してください');
+            return;
+          }
+          const list = getTagsForSubject(ui.manageTagSubject);
+          if (list.includes(tag)) {
+            showToast('すでに登録されています');
+            return;
+          }
+          list.push(tag);
+          inp.value = '';
+          saveNow();
+          renderDataView();
+          showToast(`タグ「${tag}」を追加しました`);
+        });
+        document.getElementById('manageNewTagInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('manageAddTagBtn').click();
+          }
+        });
+        document.getElementById('manageTagList').addEventListener('click', async (e) => {
+          const btn = e.target.closest('[data-delete-preset-tag]');
+          if (!btn) return;
+          const tag = btn.dataset.deletePresetTag;
+          const ok = await openConfirm({
+            title: '形式タグの削除',
+            message: `候補タグから「${tag}」を削除しますか？`,
+            confirmLabel: '削除する',
+            danger: true
+          });
+          if (!ok) return;
+          appData.tagPresets[ui.manageTagSubject] = getTagsForSubject(ui.manageTagSubject).filter(t => t !== tag);
+          saveNow();
+          renderDataView();
+          showToast(`タグ「${tag}」を削除しました`);
+        });
+        document.getElementById('resetTagsForSubjectBtn').addEventListener('click', async () => {
+          const def = DEFAULT_TAG_PRESETS[ui.manageTagSubject];
+          if (!def) return;
+          const ok = await openConfirm({
+            title: '初期タグに戻す',
+            message: `「${ui.manageTagSubject}」のタグ一覧を初期状態に戻しますか？`,
+            confirmLabel: '戻す',
+            danger: false
+          });
+          if (!ok) return;
+          appData.tagPresets[ui.manageTagSubject] = def.slice();
+          saveNow();
+          renderDataView();
+          showToast('初期タグに戻しました');
+        });
+        document.getElementById('addCustomSubjectBtn').addEventListener('click', () => {
+          const inp = document.getElementById('newCustomSubjectInput');
+          const name = inp.value.trim();
+          if (!name) {
+            showToast('科目名を入力してください');
+            return;
+          }
+          if (getAllSubjects().includes(name)) {
+            showToast('すでに存在する科目名です');
+            return;
+          }
+          appData.customSubjects.push(name);
+          appData.tagPresets[name] = [];
+          ui.manageTagSubject = name;
+          inp.value = '';
+          saveNow();
+          renderDataView();
+          showToast(`科目「${name}」を追加しました`);
+        });
+
+        document.getElementById('resetAllDataBtn').addEventListener('click', async () => {
+          const ok = await openConfirm({
+            title: '全データの初期化',
+            message: '入力したすべての大問・対策メモ・カスタム設定を消去し、最初の12学部（空枠）に戻します。よろしいですか？',
+            confirmLabel: '初期化する',
+            danger: true
+          });
+          if (!ok) return;
+          appData = createInitialAppData();
+          ui.selectedSchoolId = null;
+          ui.collapsedQuestions.clear();
+          saveNow();
+          renderDataView();
+          showToast('初期状態に戻しました');
+        });
+      }
+
+      // ---------- Boot ----------
+      function init() {
+        initTheme();
+        loadFromStorage();
+        bindEvents();
+        renderHomeView();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
